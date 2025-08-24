@@ -1,0 +1,217 @@
+<!-- 
+<div class="container">
+    <div class="row">
+        <div class="col-6">
+            <form id="taskInput" (ngSubmit)="onSubmit(taskForm)" #taskForm="ngForm">
+                <div class="form-group">
+                    <label class="pt-2 pb-3" for="task"><strong>Task</strong></label>
+                    <input type="text" class="form-control" placeholder="Enter Task" ngModel name="task" required>
+                </div>
+                <div>
+                    <small *ngIf="taskForm.invalid && taskForm.dirty" id="errorMessage" class="form-text text-danger">Requiered Field</small>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="pt-2">
+                        <button [disabled]="taskForm.invalid"id="submitButton" type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div id="pending"class="col-12 pt-2 pb-5">
+            <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col"class="text-center">Task</th>
+                    <th scope="col"class="text-center">Completed</th>
+
+                </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let pending of pendingTask, index as i">
+                        <td class="text-center">{{pending.taskName}}</td>
+                        <td class="text-center"><input (change)="onCheck(i)" id="mycheckbox" type="checkbox" aria-label="Checkbox for following text input"></td>
+
+                    </tr>
+                </tbody>
+              </table>
+              <div id="completed"class="col-12 pt-2 pb-5">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col"class="text-center">Task</th>
+                            <th scope="col"class="text-center">Completed</th>
+                            <th scope="col"class="text-center">Time</th>
+                            <th scope="col"class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let completed of completedTask, index as i">
+                            <td class="text-center">{{completed.taskName}}</td>
+                            <td *ngIf="completed.isCompleted" class="text-center">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </td>
+                        </tr>
+                    </tbody>
+            
+                  </table>
+            </div>
+        </div>
+    </div>
+
+</div> -->
+
+
+
+<div class="container">
+    <div class="row">
+
+        <div class="col-8">
+            <h1 class="text-center pt-2">Task Tracker</h1>
+        </div>
+        <div class="col-4">
+            <h1 class="pt-2">{{currenDate}}</h1>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+        <div [ngClass]="isSidePanelVisible ?'col-12' :'col-12'">
+            <div class="row pt-2 pb-2">
+                <div class="col-12 text-center">
+                    <h2>Pending Tasks</h2>
+                </div>
+                <div class="col-12 text-end">
+                    <button class="btn btn-sm btn-success" (click)="openSidePanel()">Add Task</button>
+                </div>
+            </div>
+            <table class="table">
+                <thead>
+                  <tr>
+                    <th scope="col"class="text-center">Task</th>
+                    <th scope="col"class="text-center">Completed</th>
+                    <th scope="col"class="text-center">Registered</th>
+                    <th scope="col"class="text-center">Target Date</th>
+                    <th scope="col"class="text-center">Days Remaining</th>
+                    <th scope="col"class="text-center">Actions</th>
+
+                </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let pending of pendingTask, index as i">
+                        <td class="text-center">
+                            <input *ngIf="editTaskIndex === i" type="text" [(ngModel)]="editTaskName" class="form-control" />
+                            <span *ngIf="editTaskIndex !== i">{{ pending.taskName }}</span>
+                          </td>
+                          
+                        <td class="text-center"><input (change)="onCheck(i)" id="mycheckbox" type="checkbox" aria-label="Checkbox for following text input"></td>
+                        <td class="text-center">{{pending.time}}</td>
+                        <td class="text-center">{{pending.goal}}</td>
+                        <td class="text-center" [ngClass]="{'text-red' : pending.daysremainig <5, 'text-green': pending.daysremainig >5}">{{pending.daysremainig}}</td>
+                        <td class="text-center">
+                            <div class="row justify-content-center">
+                                <div [ngClass]="editTaskIndex===i ?'col-3' :'col-6'">
+                                    <button class="btn btn-success" *ngIf="editTaskIndex ===i" (click)="onSave(i)">Save</button>
+                                </div>
+                                <div [ngClass]="editTaskIndex===i ?'col-3' :'col-6'">
+                                    <button class="btn btn-warning" *ngIf="editTaskIndex ===i" (click)="onCancelEdit()">Cancel</button>
+                                </div>
+                                <div class="col-6" *ngIf="editTaskIndex!==i">
+                                    <button class="btn btn-warning" *ngIf="editTaskIndex !==i" (click)="onEdit(i,pending.taskName)">Edit</button>
+                                </div>
+                                <div [ngClass]="editTaskIndex===i ?'col-3' :'col-6'">
+                                    <button class="btn btn-danger" (click)="onDelete(i)">Delete</button>
+                                </div>
+                            </div>
+                        </td>
+
+                    </tr>
+                </tbody>
+              </table>
+        </div>
+
+        <div class="col-12" style="background-color: #4C5554;" *ngIf="isSidePanelVisible">
+            <div class="row pt-2 pb-2">
+                <div class="col-6">
+                    <label class="pt-2 pb-3" style="color: white;" for="task"><strong>Task</strong></label>
+                </div>
+                <div class="col-6 text-end">
+                    <button class="btn btn-sm btn-success" (click)="closeSidePanel()">Close</button>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-6">
+                    <form id="taskInput" (ngSubmit)="onSubmit(taskForm)" #taskForm="ngForm" style="background-color: #4C5554;">
+                        <div class="form-group">
+                            <input type="text" class="form-control" placeholder="Enter Task" ngModel name="task" required>
+                        </div>
+                        <div>
+                            <small *ngIf="taskForm.invalid && taskForm.dirty" id="errorMessage" class="form-text text-danger">Requiered Field</small>
+                        </div>
+                        <div class="row justify-content-center">
+                            <div class="pt-2 text-center">
+                                <button [disabled]="taskForm.invalid || dpForm.invalid"id="submitButton" type="submit" class="btn btn-primary">Submit</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="col-6">
+                    <form [formGroup]="dpForm" style="background-color: #4C5554;">
+                        <mat-form-field>
+                            <mat-label>Choose Target date</mat-label>
+                            <input matInput [matDatepicker]="picker" formControlName="goal" required>
+                            <button mat-flat-button (click)="onSelectGoal()">Select</button>
+                            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                            <mat-datepicker #picker></mat-datepicker>
+                          </mat-form-field>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="row">
+        <div class="col-12 text-center pt-5 ">
+            <h2>Completed Task</h2>
+        </div>
+        <div class="col-12 text-end">
+            <button class=" btn btn-sm btn-danger text-end" (click)="clearCompleted()">Clear All </button>
+        </div>
+
+    </div>
+    <div class="row">
+        <div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col"class="text-center">Task</th>
+                        <th scope="col"class="text-center">Completed</th>
+                        <th scope="col"class="text-center">Time</th>
+                        <!-- <th scope="col"class="text-center">Actions</th> -->
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let completed of completedTask, index as i">
+                        <td class="text-center">{{completed.taskName}}</td>
+                        <td class="text-center"><i class="fa-solid fa-circle-check"></i></td>
+                        <td class="text-center">{{completed.time}}</td>
+                        <td class="text-center">
+                            <!-- <button class="btn btn-sm btn-warning" (click)="backToPending(i,completed)">Back to Pending</button> -->
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+        </div>
+
+
+    </div>
+
+</div>
+
+
